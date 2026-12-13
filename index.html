@@ -1033,9 +1033,10 @@ window.ADV.numbers = [
     roundRect(sx-bw/2, by, bw, bh, 22); ctx.fill();
     ctx.lineWidth = 7; ctx.strokeStyle = done ? '#4caf50' : '#d9a441'; ctx.stroke();
     ctx.fillStyle = done ? '#2e7d32' : '#7a4b00';
-    ctx.font = '900 ' + Math.round(bh*0.56) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+    ctx.font = '900 ' + Math.round(bh*0.66) + 'px "Noto Kufi Arabic",Tahoma,"Segoe UI",Arial,sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(st.item.ch, sx, by + bh*0.54);
+    ctx.direction = 'rtl';
+    ctx.fillText(st.item.ch, sx, by + bh*0.5);
     if(done){
       ctx.fillStyle = '#43a047'; ctx.beginPath(); ctx.arc(sx+bw/2-4, by+4, 16, 0, 7); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.font = '900 18px Arial'; ctx.fillText('✓', sx+bw/2-4, by+5);
