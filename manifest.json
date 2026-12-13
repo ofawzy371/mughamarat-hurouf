@@ -1,0 +1,14 @@
+{
+  "name": "مغامرة الحروف والأرقام",
+  "short_name": "مغامرة الحروف",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#bfe9ff",
+  "theme_color": "#3fa9f5",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
