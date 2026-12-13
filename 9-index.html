@@ -1,0 +1,1308 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>مغامرة الحروف والأرقام</title>
+<meta name="theme-color" content="#3fa9f5">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --ink:#2f2418; --ink-soft:#6b5b47; --cream:#fffaf0; --line:#e8dcc6;
+  --green:#43a047; --green-dark:#2e7d32; --gold:#f5b301; --blue:#3fa9f5; --red:#e2574c;
+  --shadow:0 10px 26px rgba(47,36,24,.16);
+  --font:"Segoe UI","Noto Kufi Arabic","Noto Naskh Arabic",Tahoma,Arial,sans-serif;
+}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#d8f3ff}
+body{font-family:var(--font);color:var(--ink);-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+#app{position:fixed;inset:0;overflow:hidden}
+.screen{position:absolute;inset:0;display:none}
+.screen.show{display:block}
+.hidden{display:none!important}
+html.still *{animation:none!important;transition:none!important}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+
+/* ===== شاشة البداية ===== */
+#start{background:linear-gradient(#bfe9ff 0%,#e6f7ff 45%,#f6fce9 100%);overflow-y:auto}
+.start-sky{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.cloud{position:absolute;background:#fff;border-radius:50%;opacity:.85;filter:blur(.2px)}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud{width:120px;height:52px;box-shadow:0 0 0 rgba(0,0,0,0)}
+.c1{top:6%;right:-20%;animation:drift 38s linear infinite}
+.c2{top:18%;right:-40%;transform:scale(.7);animation:drift 52s linear infinite}
+.c3{top:3%;right:-70%;transform:scale(1.2);animation:drift 64s linear infinite}
+@keyframes drift{from{right:-40%}to{right:120%}}
+.start-inner{position:relative;max-width:760px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));text-align:center}
+.logo{margin:10px 0 6px;display:flex;flex-direction:column;gap:2px;line-height:1.15}
+.logo span{font-size:clamp(18px,4.4vw,26px);color:var(--green-dark);font-weight:800;letter-spacing:.5px}
+.logo .logo-big{font-size:clamp(30px,8.6vw,54px);color:#1f6f43;text-shadow:0 3px 0 #fff,0 6px 14px rgba(31,111,67,.18)}
+.lead{margin:6px auto 18px;max-width:520px;color:var(--ink-soft);font-size:clamp(14px,3.7vw,18px);line-height:1.7}
+.cards{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:620px){.cards{grid-template-columns:1fr 1fr}}
+.card{position:relative;text-align:right;border-radius:26px;padding:18px 18px 16px;color:#fff;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:4px;transition:transform .15s ease;overflow:hidden}
+.card:active{transform:scale(.97)}
+.card::after{content:"";position:absolute;left:-30px;bottom:-40px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.14)}
+.card-letters{background:linear-gradient(135deg,#43a047,#2e7d32)}
+.card-numbers{background:linear-gradient(135deg,#3fa9f5,#1e6fb8)}
+.card-art{font-size:clamp(26px,7vw,40px);font-weight:900;letter-spacing:6px;opacity:.95}
+.card-title{font-size:clamp(20px,5vw,26px);font-weight:900}
+.card-sub{font-size:14px;opacity:.92}
+.card-progress{position:relative;margin-top:12px;height:10px;border-radius:99px;background:rgba(255,255,255,.32);display:block;overflow:hidden}
+.card-progress i{position:absolute;inset-inline-start:0;top:0;bottom:0;width:0;background:#ffe082;border-radius:99px;transition:width .4s}
+.card-count{font-size:13px;opacity:.95;margin-top:6px;font-weight:700}
+.start-foot{margin-top:20px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ghost-btn{background:rgba(255,255,255,.75);border:2px solid #cfe8d4;color:#2e7d32;border-radius:99px;padding:9px 16px;font-size:14px;font-weight:700}
+.ghost-btn.off{color:#9e9e9e;border-color:#e0e0e0}
+
+/* ===== عالم المشي ===== */
+#world{background:#bfe9ff}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hud{position:absolute;top:0;right:0;left:0;display:flex;align-items:center;gap:10px;
+  padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+.hud-btn{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:var(--shadow);font-size:20px;font-weight:900;color:#2e7d32}
+.hud-mid{flex:1;min-width:0}
+.hud-title{font-size:14px;font-weight:800;color:#1f6f43;text-shadow:0 1px 0 #fff}
+.hud-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.7);overflow:hidden;margin-top:4px}
+.hud-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd54f,#f5b301);border-radius:99px;transition:width .35s}
+.hud-stars{background:rgba(255,255,255,.92);border-radius:99px;padding:6px 12px;font-weight:900;box-shadow:var(--shadow);display:flex;gap:5px;align-items:center}
+.hud-stars b{font-size:15px}
+.hint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(128px + env(safe-area-inset-bottom));
+  background:rgba(47,36,24,.86);color:#fff;padding:9px 16px;border-radius:99px;font-size:14px;font-weight:700;
+  opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.hint.show{opacity:1}
+.controls{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));right:0;left:0;display:flex;justify-content:space-between;align-items:center;padding:0 18px;pointer-events:none}
+.walk-btn,.back-btn{pointer-events:auto;box-shadow:var(--shadow);font-weight:900;color:#fff;
+  display:flex;align-items:center;justify-content:center;gap:8px}
+.walk-btn{background:linear-gradient(180deg,#5ec46a,#2e7d32);border-radius:99px;padding:16px 30px;font-size:22px;min-width:150px;border-bottom:5px solid #1b5e20}
+.back-btn{background:linear-gradient(180deg,#8ec9f0,#3f8fc4);border-radius:50%;width:64px;height:64px;font-size:22px;border-bottom:5px solid #1f5c85}
+.walk-btn:active,.back-btn:active{transform:translateY(2px);border-bottom-width:3px}
+
+/* ===== الطبقات ===== */
+.overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:14px;
+  background:rgba(24,40,30,.42);backdrop-filter:blur(3px);z-index:20}
+.overlay.show{display:flex}
+.sheet{background:var(--cream);border-radius:28px;box-shadow:0 18px 44px rgba(0,0,0,.28);width:100%;max-width:560px;
+  max-height:calc(100% - 8px);overflow-y:auto;padding:16px 16px calc(22px + env(safe-area-inset-bottom));animation:pop .22s ease}
+@keyframes pop{from{transform:scale(.94);opacity:.5}to{transform:scale(1);opacity:1}}
+.sheet-top{position:relative}
+.art-wrap{border-radius:20px;overflow:hidden;border:3px solid #fff;box-shadow:0 6px 16px rgba(47,36,24,.14);line-height:0}
+.art-svg{width:100%;height:auto;display:block}
+.glyph{position:absolute;top:-6px;inset-inline-start:8px;z-index:2;width:74px;height:74px;border-radius:22px;
+  background:linear-gradient(160deg,#ffe082,#f5b301);color:#5b3d00;display:flex;align-items:center;justify-content:center;
+  font-size:44px;font-weight:900;box-shadow:0 6px 16px rgba(0,0,0,.18);border:3px solid #fff}
+.story-sheet h2,.quiz-sheet h2{margin:14px 0 6px;font-size:clamp(20px,5.4vw,26px);color:#1f6f43}
+#storyLine{font-size:clamp(17px,4.9vw,22px);line-height:1.9;margin:6px 0 10px;min-height:3.4em;color:var(--ink)}
+.dots{display:flex;gap:6px;justify-content:center;margin:4px 0 12px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#e0d5bf}
+.dots i.on{background:var(--gold);transform:scale(1.15)}
+.sheet-actions{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:6px}
+.primary-btn{background:linear-gradient(180deg,#5ec46a,#2e7d32);color:#fff;font-size:19px;font-weight:900;
+  border-radius:99px;padding:14px 30px;box-shadow:0 6px 0 #1b5e20;flex:1}
+.primary-btn:active{transform:translateY(3px);box-shadow:0 3px 0 #1b5e20}
+.icon-btn{width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:0 4px 12px rgba(47,36,24,.14);font-size:22px}
+.quiz-head{display:flex;justify-content:space-between;font-size:14px;font-weight:800;color:var(--ink-soft)}
+#quizStars{letter-spacing:2px;color:var(--gold)}
+.opts{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.opt{background:#fff;border:2px solid var(--line);border-radius:18px;padding:15px 16px;font-size:19px;font-weight:800;
+  text-align:right;box-shadow:0 3px 0 #efe6d4;transition:transform .1s}
+.opt:active{transform:scale(.985)}
+.opt.right{background:#e8f7e9;border-color:var(--green);box-shadow:0 3px 0 #bfe3c1}
+.opt.wrong{background:#fdeceb;border-color:var(--red);box-shadow:0 3px 0 #f2c9c5}
+.opt[disabled]{opacity:.9}
+.feed{min-height:26px;font-size:16px;font-weight:800;text-align:center}
+.feed.ok{color:var(--green-dark)}
+.feed.no{color:var(--red)}
+.finish-sheet{text-align:center}
+.trophy{font-size:64px;line-height:1}
+.finish-sheet h2{color:#1f6f43;margin:6px 0}
+.finish-sheet p{color:var(--ink-soft);font-size:17px;line-height:1.8}
+.finish-sheet .primary-btn{flex:0 0 auto;margin-top:10px}
+@media(max-height:560px){.glyph{width:56px;height:56px;font-size:32px}.art-wrap{max-height:120px;overflow:hidden}}
+
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- شاشة البداية -->
+  <section id="start" class="screen show">
+    <div class="start-sky"><span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span></div>
+    <div class="start-inner">
+      <h1 class="logo"><span>مغامرة</span><span class="logo-big">الحروف والأرقام</span></h1>
+      <p class="lead">امشِ في الطريق، وكل ما تتقدّم تلاقي حرفاً أو رقماً وحكايته وأسئلته.</p>
+      <div class="cards">
+        <button class="card card-letters" data-chapter="letters">
+          <span class="card-art">أ ب ت</span>
+          <span class="card-title">وادي الحروف</span>
+          <span class="card-sub">٢٨ حرفاً وحكايتهم</span>
+          <span class="card-progress"><i></i></span>
+          <span class="card-count">٠ من ٢٨</span>
+        </button>
+        <button class="card card-numbers" data-chapter="numbers">
+          <span class="card-art">١ ٢ ٣</span>
+          <span class="card-title">جزيرة الأرقام</span>
+          <span class="card-sub">من ١ إلى ١٠</span>
+          <span class="card-progress"><i></i></span>
+          <span class="card-count">٠ من ١٠</span>
+        </button>
+      </div>
+      <div class="start-foot">
+        <button id="soundBtn" class="ghost-btn" aria-label="الصوت">🔊 الصوت شغّال</button>
+        <button id="resetBtn" class="ghost-btn" aria-label="ابدأ من الأول">↺ ابدأ من الأول</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- عالم المشي -->
+  <section id="world" class="screen">
+    <canvas id="cv"></canvas>
+    <header class="hud">
+      <button id="backBtn" class="hud-btn" aria-label="رجوع">↩</button>
+      <div class="hud-mid">
+        <div class="hud-title" id="hudTitle">وادي الحروف</div>
+        <div class="hud-bar"><i id="hudFill"></i></div>
+      </div>
+      <div class="hud-stars"><span>⭐</span><b id="starCount">0</b></div>
+    </header>
+    <div id="hint" class="hint"></div>
+    <div class="controls">
+      <button id="walkBtn" class="walk-btn" aria-label="امشي">امشي <span>▶</span></button>
+      <button id="backWalkBtn" class="back-btn" aria-label="ارجع">◀</button>
+    </div>
+  </section>
+
+  <!-- الحكاية -->
+  <section id="story" class="overlay">
+    <div class="sheet story-sheet">
+      <div class="sheet-top">
+        <div class="glyph" id="storyGlyph">أ</div>
+        <div class="art-wrap" id="storyArt"></div>
+      </div>
+      <h2 id="storyTitle"></h2>
+      <p id="storyLine"></p>
+      <div class="dots" id="storyDots"></div>
+      <div class="sheet-actions">
+        <button id="speakBtn" class="icon-btn" aria-label="اسمع الحكاية">🔊</button>
+        <button id="storyNext" class="primary-btn">التالي</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- الأسئلة -->
+  <section id="quiz" class="overlay">
+    <div class="sheet quiz-sheet">
+      <div class="quiz-head"><span id="quizCounter">سؤال ١ من ٣</span><span id="quizStars"></span></div>
+      <h2 id="quizQ"></h2>
+      <div id="quizOpts" class="opts"></div>
+      <div id="quizFeed" class="feed"></div>
+      <div class="sheet-actions"><button id="quizNext" class="primary-btn hidden">التالي</button></div>
+    </div>
+  </section>
+
+  <!-- النهاية -->
+  <section id="finish" class="overlay">
+    <div class="sheet finish-sheet">
+      <div class="trophy">🏆</div>
+      <h2>خلصت المغامرة!</h2>
+      <p id="finishText"></p>
+      <button id="finishBtn" class="primary-btn">رجوع للبداية</button>
+    </div>
+  </section>
+
+</div>
+<script>if(/still/.test(location.search)) document.documentElement.className += " still";</script>
+<script>
+/* بيانات مغامرة الحروف والأرقام */
+window.ADV = {
+  letters: [
+    { ch:'أ', word:'الأسد', art:{t:'quad', c:'#e8a33d', mane:1}, title:'الأسد سلطان',
+      story:['عاش في الغابة أسد صغير اسمه سلطان.',
+             'كان يحب أن يجري بين الأشجار ويلعب مع الفراشات.',
+             'وفي يوم وجد أرنباً صغيراً يبكي لأنه ضاع عن أمه، فساعده حتى وجدها.'],
+      q:[ {q:'ما اسم الأسد الصغير؟', o:['سلطان','سامي','كريم'], a:0},
+          {q:'مع من كان يلعب الأسد؟', o:['الفراشات','الأسماك','النجوم'], a:0},
+          {q:'من الذي وجده الأسد يبكي؟', o:['الأرنب الصغير','القطة','الزرافة'], a:0} ] },
+    { ch:'ب', word:'البطة', art:{t:'bird', c:'#fafafa', beak:'#f5a623', water:1}, title:'البطة البيضاء',
+      story:['بطة بيضاء تسبح في البحيرة كل صباح.',
+             'خرجت من الماء ونفضت جناحيها.',
+             'ثم مشت إلى بيتها لتأكل الخبز مع صغارها.'],
+      q:[ {q:'أين تسبح البطة؟', o:['في البحيرة','في الصحراء','في الشارع'], a:0},
+          {q:'ما لون البطة؟', o:['أبيض','أسود','أحمر'], a:0},
+          {q:'ماذا أكلت البطة مع صغارها؟', o:['الخبز','السمك','الجزر'], a:0} ] },
+    { ch:'ت', word:'التمساح', art:{t:'croc', c:'#4f9d4a'}, title:'التمساح تمسوح',
+      story:['في النهر الكبير عاش تمساح اسمه تمسوح.',
+             'له أسنان كثيرة وفم واسع.',
+             'وكان يحب أن ينظف أسنانه كل يوم بالماء.'],
+      q:[ {q:'أين يعيش التمساح؟', o:['في النهر','في الشجرة','في العش'], a:0},
+          {q:'ما اسم التمساح؟', o:['تمسوح','سلطان','شهاب'], a:0},
+          {q:'ماذا ينظف كل يوم؟', o:['أسنانه','ذيله','عينيه'], a:0} ] },
+    { ch:'ث', word:'الثعلب', art:{t:'quad', c:'#ef7d3a', pointy:1, tail:1}, title:'الثعلب الذكي',
+      story:['الثعلب ثعلوب ذكي وسريع.',
+             'رأى عنقود عنب أحمر في أعلى الشجرة.',
+             'قفز مرة ومرتين ولم يصل، فقال: العنب حامض!'],
+      q:[ {q:'ما اسم الثعلب؟', o:['ثعلوب','دودو','سوسو'], a:0},
+          {q:'ماذا رأى في الشجرة؟', o:['عنقود عنب','عصفوراً','قمراً'], a:0},
+          {q:'ماذا قال الثعلب في النهاية؟', o:['العنب حامض','العنب حلو','أنا جعان'], a:0} ] },
+    { ch:'ج', word:'الجمل', art:{t:'quad', c:'#d9b382', hump:1}, title:'سفينة الصحراء',
+      story:['الجمل يسمى سفينة الصحراء.',
+             'يمشي في الرمل أياماً ولا يتعب.',
+             'ويحمل الماء في سنامه ليصبر على العطش.'],
+      q:[ {q:'بماذا يلقب الجمل؟', o:['سفينة الصحراء','ملك الغابة','طائر السماء'], a:0},
+          {q:'أين يمشي الجمل؟', o:['في الرمل','في الماء','على السحاب'], a:0},
+          {q:'ماذا يحمل في سنامه؟', o:['الماء','العشب','الحجارة'], a:0} ] },
+    { ch:'ح', word:'الحصان', art:{t:'quad', c:'#8d6e63', mane:1, horse:1}, title:'الحصان شهاب',
+      story:['حصان جميل اسمه شهاب.',
+             'يجري في المزرعة بسرعة الريح.',
+             'وفي المساء يأكل الشعير ويشرب الماء.'],
+      q:[ {q:'ما اسم الحصان؟', o:['شهاب','سلطان','تمسوح'], a:0},
+          {q:'أين يجري الحصان؟', o:['في المزرعة','في البحر','في الكهف'], a:0},
+          {q:'ماذا يأكل في المساء؟', o:['الشعير','العنب','الخبز'], a:0} ] },
+    { ch:'خ', word:'الخروف', art:{t:'quad', c:'#f7f7f7', fluffy:1}, title:'الخروف الصغير',
+      story:['خروف صغير يلبس صوفاً أبيض مثل السحاب.',
+             'يعيش مع قطيعه في المرعى.',
+             'ويحب أن يأكل العشب الأخضر.'],
+      q:[ {q:'ماذا يلبس الخروف؟', o:['صوفاً أبيض','فرواً أسود','قبعة'], a:0},
+          {q:'بماذا يشبه صوفه؟', o:['السحاب','الرمل','الحديد'], a:0},
+          {q:'ماذا يحب أن يأكل؟', o:['العشب الأخضر','اللحم','الحلوى'], a:0} ] },
+    { ch:'د', word:'الديك', art:{t:'bird', c:'#e74c3c', comb:1, beak:'#f5a623'}, title:'الديك دودو',
+      story:['الديك يصيح كل صباح قبل شروق الشمس.',
+             'اسمه دودو وله عرف أحمر على رأسه.',
+             'يصيح: كوكوكو، فيصحو الجميع من النوم.'],
+      q:[ {q:'متى يصيح الديك؟', o:['قبل شروق الشمس','في منتصف الليل','بعد الغروب'], a:0},
+          {q:'ما لون عرف الديك؟', o:['أحمر','أزرق','أخضر'], a:0},
+          {q:'بماذا يصيح الديك؟', o:['كوكوكو','مياو','كواك'], a:0} ] },
+    { ch:'ذ', word:'الذئب', art:{t:'quad', c:'#9e9e9e', pointy:1}, title:'الذئب في الليل',
+      story:['الذئب يعيش في الغابة مع أسرته.',
+             'له فرو رمادي وعينان لامعتان.',
+             'ويعوي في الليل بصوت طويل.'],
+      q:[ {q:'أين يعيش الذئب؟', o:['في الغابة','في البحر','في المدينة'], a:0},
+          {q:'ما لون فرو الذئب؟', o:['رمادي','أصفر','أبيض'], a:0},
+          {q:'متى يعوي الذئب؟', o:['في الليل','في الصباح','وقت الغداء'], a:0} ] }
+  ]
+};
+
+</script>
+<script>
+window.ADV.letters.push(
+    { ch:'ر', word:'الرمان', art:{t:'fruit', c:'#c0392b', round:1}, title:'شجرة الرمان',
+      story:['في حديقة الجدة شجرة رمان كبيرة.',
+             'حبات الرمان حمراء مثل الياقوت.',
+             'أكلت سارة حبة رمان فصار فمها أحمر من العصير.'],
+      q:[ {q:'أين شجرة الرمان؟', o:['في حديقة الجدة','في المدرسة','في البحر'], a:0},
+          {q:'بماذا تشبه حبات الرمان؟', o:['الياقوت','الثلج','الورق'], a:0},
+          {q:'ماذا أكلت سارة؟', o:['حبة رمان','موزة','تفاحة'], a:0} ] },
+    { ch:'ز', word:'الزرافة', art:{t:'quad', c:'#f2c14e', neck:1, spots:1}, title:'الزرافة الطويلة',
+      story:['الزرافة أطول حيوان في العالم.',
+             'رقبتها طويلة تصل إلى أوراق الشجر العالية.',
+             'تأكل من أعلى الشجرة ولا تحتاج إلى سلم.'],
+      q:[ {q:'من أطول حيوان في العالم؟', o:['الزرافة','القطة','الأرنب'], a:0},
+          {q:'ماذا تأكل الزرافة؟', o:['أوراق الشجر','السمك','الحجارة'], a:0},
+          {q:'هل تحتاج الزرافة إلى سلم؟', o:['لا تحتاج','نعم تحتاج','أحياناً'], a:0} ] },
+    { ch:'س', word:'السمكة', art:{t:'fish', c:'#42a5f5'}, title:'السمكة سوسو',
+      story:['سمكة صغيرة اسمها سوسو تعيش في البحر.',
+             'تسبح بين الصخور وتلعب مع أخواتها.',
+             'وتفتح فمها لتأكل الطعام الصغير.'],
+      q:[ {q:'أين تعيش سوسو؟', o:['في البحر','في الشجرة','في البيت'], a:0},
+          {q:'مع من تلعب سوسو؟', o:['أخواتها','الأسد','العصفور'], a:0},
+          {q:'لماذا تفتح سوسو فمها؟', o:['لتأكل','لتغني','لتشرب'], a:0} ] },
+    { ch:'ش', word:'الشمس', art:{t:'sun', c:'#f7c948'}, title:'الشمس الدافئة',
+      story:['الشمس تشرق من الشرق كل صباح.',
+             'ضوءها دافئ ويعطينا النهار.',
+             'وعندما تغيب في الغرب يأتي الليل والقمر.'],
+      q:[ {q:'من أين تشرق الشمس؟', o:['من الشرق','من الغرب','من البحر'], a:0},
+          {q:'ماذا يعطينا ضوء الشمس؟', o:['النهار','الليل','المطر'], a:0},
+          {q:'ماذا يأتي بعد غياب الشمس؟', o:['الليل','الصيف','الشتاء'], a:0} ] },
+    { ch:'ص', word:'الصقر', art:{t:'bird', c:'#8d6e63', flying:1, beak:'#f5a623'}, title:'الصقر الشجاع',
+      story:['الصقر طائر قوي يطير عالياً في السماء.',
+             'عيناه حادتان ترى من بعيد.',
+             'وينزل بسرعة ليصطاد.'],
+      q:[ {q:'أين يطير الصقر؟', o:['عالياً في السماء','تحت الأرض','في الماء'], a:0},
+          {q:'كيف عينا الصقر؟', o:['حادتان','مغلقتان','صغيرتان'], a:0},
+          {q:'كيف ينزل الصقر؟', o:['بسرعة','ببطء شديد','يمشي'], a:0} ] },
+    { ch:'ض', word:'الضفدع', art:{t:'frog', c:'#7cb342'}, title:'الضفدع النشيط',
+      story:['الضفدع يعيش قرب الماء.',
+             'يقفز من ورقة إلى ورقة ويقول: كواك كواك.',
+             'ويحب أن يأكل الحشرات الصغيرة.'],
+      q:[ {q:'أين يعيش الضفدع؟', o:['قرب الماء','في الصحراء','في السماء'], a:0},
+          {q:'كيف يتحرك الضفدع؟', o:['يقفز','يطير','يزحف ببطء'], a:0},
+          {q:'ماذا يأكل الضفدع؟', o:['الحشرات','الأشجار','الحلوى'], a:0} ] },
+    { ch:'ط', word:'الطائرة', art:{t:'plane', c:'#ffffff'}, title:'الطائرة البيضاء',
+      story:['طائرة بيضاء تطير فوق السحاب.',
+             'الطيار يرى المدن صغيرة جداً من فوق.',
+             'ثم تفتح عجلاتها وتنزل بسلام على المطار.'],
+      q:[ {q:'فوق ماذا تطير الطائرة؟', o:['السحاب','الرمال','الجبال فقط'], a:0},
+          {q:'كيف يرى الطيار المدن؟', o:['صغيرة جداً','كبيرة جداً','لا يراها'], a:0},
+          {q:'أين تنزل الطائرة؟', o:['في المطار','في البحر','على الشجرة'], a:0} ] },
+    { ch:'ظ', word:'الظبي', art:{t:'quad', c:'#c8a165', horns:1}, title:'الظبي السريع',
+      story:['الظبي حيوان رشيق وسريع.',
+             'يجري في الغابة خفيفاً مثل الريح.',
+             'وعندما يخاف يجري بسرعة كبيرة.'],
+      q:[ {q:'كيف الظبي؟', o:['رشيق وسريع','بطيء جداً','كبير جداً'], a:0},
+          {q:'بماذا يشبه جري الظبي؟', o:['الريح','السلحفاة','الماء'], a:0},
+          {q:'ماذا يفعل الظبي عندما يخاف؟', o:['يجري بسرعة','ينام','يغني'], a:0} ] },
+    { ch:'ع', word:'العصفور', art:{t:'bird', c:'#a1887f', small:1, beak:'#f5a623'}, title:'العصفور الصغير',
+      story:['عصفور صغير يبني عشاً من القش.',
+             'يعيش في العش مع صغاره.',
+             'وفي الصباح يغني أغنية جميلة.'],
+      q:[ {q:'من ماذا يبني العصفور عشه؟', o:['القش','الحديد','الزجاج'], a:0},
+          {q:'مع من يعيش العصفور؟', o:['صغاره','التمساح','الفيل'], a:0},
+          {q:'ماذا يفعل في الصباح؟', o:['يغني','ينام','يسبح'], a:0} ] },
+    { ch:'غ', word:'الغيمة', art:{t:'cloud', c:'#ffffff'}, title:'الغيمة الممطرة',
+      story:['الغيمة تمشي في السماء وتشبه القطن.',
+             'عندما تمتلئ بالماء تمطر على الأرض.',
+             'فيشرب الزرع وينمو.'],
+      q:[ {q:'بماذا تشبه الغيمة؟', o:['القطن','الحجر','الخشب'], a:0},
+          {q:'ماذا تفعل الغيمة عندما تمتلئ بالماء؟', o:['تمطر','تغني','تنام'], a:0},
+          {q:'من يشرب المطر وينمو؟', o:['الزرع','السيارات','البيوت'], a:0} ] },
+    { ch:'ف', word:'الفيل', art:{t:'quad', c:'#90a4ae', trunk:1, big:1}, title:'الفيل الكبير',
+      story:['الفيل أكبر حيوان في البر.',
+             'له أنف طويل اسمه الخرطوم.',
+             'يشرب الماء بالخرطوم ويرش به ظهره.'],
+      q:[ {q:'من أكبر حيوان في البر؟', o:['الفيل','القط','العصفور'], a:0},
+          {q:'ماذا يسمى أنف الفيل الطويل؟', o:['الخرطوم','الذيل','الأذن'], a:0},
+          {q:'بماذا يرش الفيل ظهره؟', o:['الماء','الرمل','الورق'], a:0} ] },
+    { ch:'ق', word:'القمر', art:{t:'moon', c:'#f5f0c8'}, title:'القمر في الليل',
+      story:['القمر يظهر في الليل في السماء.',
+             'يضيء الطريق للناس بلون فضي.',
+             'ويأتي بأشكال مختلفة: هلال وبدور.'],
+      q:[ {q:'متى يظهر القمر؟', o:['في الليل','في الظهر','في الصباح'], a:0},
+          {q:'بماذا يضيء القمر؟', o:['الطريق','الغرفة','الملعب'], a:0},
+          {q:'ما شكل القمر؟', o:['هلال وبدور','مربع','مثلث'], a:0} ] },
+    { ch:'ك', word:'الكتاب', art:{t:'book', c:'#3f51b5'}, title:'الكتاب صديقي',
+      story:['الكتاب صديق يفتح لنا أبواب المعرفة.',
+             'فيه حكايات وصور جميلة.',
+             'قرأ كريم كتاباً عن الفضاء فحلم بأن يصبح عالماً.'],
+      q:[ {q:'ما هو الكتاب؟', o:['صديق','لعبة','طعام'], a:0},
+          {q:'ماذا يوجد في الكتاب؟', o:['حكايات وصور','ماء','رمل'], a:0},
+          {q:'ماذا حلم كريم أن يصبح؟', o:['عالماً','طياراً','نجاراً'], a:0} ] },
+    { ch:'ل', word:'الليمون', art:{t:'fruit', c:'#f7d117', lemon:1}, title:'الليمون الحامض',
+      story:['الليمون أصفر ومفيد.',
+             'طعمه حامض لكنه مليء بالفيتامين.',
+             'وضعت الأم عصير الليمون في الماء.'],
+      q:[ {q:'ما لون الليمون؟', o:['أصفر','أزرق','بني'], a:0},
+          {q:'كيف طعم الليمون؟', o:['حامض','مالح','مر'], a:0},
+          {q:'ماذا وضعت الأم في الماء؟', o:['عصير الليمون','السكر','الحليب'], a:0} ] },
+    { ch:'م', word:'الموز', art:{t:'fruit', c:'#f5d020', banana:1}, title:'الموز والقرد',
+      story:['الموز فاكهة صفراء يحبها القرد.',
+             'ينمو في عنقود كبير على الشجرة.',
+             'يأكل القرد موزة كل صباح.'],
+      q:[ {q:'ما لون الموز؟', o:['أصفر','أحمر','أسود'], a:0},
+          {q:'من يحب الموز؟', o:['القرد','الأسد','السمكة'], a:0},
+          {q:'متى يأكل القرد موزة؟', o:['كل صباح','كل سنة','في الليل فقط'], a:0} ] },
+    { ch:'ن', word:'النحلة', art:{t:'bee', c:'#f5c518'}, title:'النحلة العاملة',
+      story:['النحلة تعمل بين الأزهار كل يوم.',
+             'تأخذ الرحيق وتصنع منه العسل.',
+             'وتعيش مع أخواتها في خلية.'],
+      q:[ {q:'بين ماذا تعمل النحلة؟', o:['الأزهار','الصخور','السيارات'], a:0},
+          {q:'ماذا تصنع النحلة؟', o:['العسل','الخبز','الملح'], a:0},
+          {q:'أين تعيش النحلة؟', o:['في خلية','في كهف','في عش من قش'], a:0} ] },
+    { ch:'ه', word:'الهدهد', art:{t:'bird', c:'#e0a05a', crest:1, beak:'#8d6e63'}, title:'الهدهد الجميل',
+      story:['الهدهد طائر له تاج من الريش على رأسه.',
+             'يبحث عن الحشرات بمنقاره الطويل.',
+             'ويطير بين الأشجار ويغني بصوت جميل.'],
+      q:[ {q:'ماذا على رأس الهدهد؟', o:['تاج من الريش','قبعة','ورقة'], a:0},
+          {q:'كيف منقار الهدهد؟', o:['طويل','قصير جداً','لا يوجد'], a:0},
+          {q:'ماذا يبحث الهدهد؟', o:['الحشرات','الأسماك','الأحجار'], a:0} ] },
+    { ch:'و', word:'الوردة', art:{t:'flower', c:'#e91e63'}, title:'الوردة الجميلة',
+      story:['الوردة الحمراء تتفتح في الحديقة.',
+             'لها رائحة جميلة وأوراق ناعمة.',
+             'ويرويها البستاني كل صباح.'],
+      q:[ {q:'ما لون الوردة؟', o:['أحمر','أخضر','أسود'], a:0},
+          {q:'كيف رائحة الوردة؟', o:['جميلة','كريهة','بلا رائحة'], a:0},
+          {q:'من يروي الوردة؟', o:['البستاني','الطيار','الطبيب'], a:0} ] },
+    { ch:'ي', word:'اليد', art:{t:'hand', c:'#f2c9a0'}, title:'اليدان النظيفتان',
+      story:['اليدان تساعداننا في كل شيء.',
+             'نكتب بهما ونأكل ونصفق.',
+             'ويجب أن نغسل أيدينا بالماء والصابون.'],
+      q:[ {q:'بماذا نكتب؟', o:['بأيدينا','بأقدامنا','بأنفنا'], a:0},
+          {q:'بماذا نغسل أيدينا؟', o:['بالماء والصابون','بالرمل','بالورق'], a:0},
+          {q:'ماذا نفعل بأيدينا أيضاً؟', o:['نصفق','نطير','نسبح'], a:0} ] }
+);
+
+</script>
+<script>
+window.ADV.numbers = [
+  { n:1, ch:'١', word:'واحد', title:'واحد فقط', art:{t:'count', n:1, icon:'sun', c:'#f7c948'},
+    story:['في الحديقة شمس واحدة في السماء.',
+           'ووقفت قطة واحدة على السور.',
+           'رفعت ذيلها مرة واحدة وقالت: أنا الأولى!'],
+    q:[ {q:'كم شمساً في السماء؟', o:['واحدة','اثنتان','ثلاث'], a:0},
+        {q:'كم قطة على السور؟', o:['واحدة','أربع','خمس'], a:0},
+        {q:'كم مرة رفعت القطة ذيلها؟', o:['مرة واحدة','مرتين','ثلاث مرات'], a:0} ] },
+  { n:2, ch:'٢', word:'اثنان', title:'أرنبان صغيران', art:{t:'count', n:2, icon:'rabbit', c:'#d7ccc8'},
+    story:['أرنبان صغيران يلعبان معاً في الحديقة.',
+           'لكل أرنب أذنان طويلتان.',
+           'فصار عندنا أربع آذان في الحديقة.'],
+    q:[ {q:'كم أرنباً في الحديقة؟', o:['اثنان','ثلاثة','واحد'], a:0},
+        {q:'كم أذناً لكل أرنب؟', o:['اثنتان','واحدة','ثلاث'], a:0},
+        {q:'كم أذناً في المجموع؟', o:['أربع','اثنتان','ست'], a:0} ] },
+  { n:3, ch:'٣', word:'ثلاثة', title:'ثلاث فراشات', art:{t:'count', n:3, icon:'butterfly', c:'#ba68c8'},
+    story:['ثلاث فراشات ملونة رقصت فوق الزهور.',
+           'واحدة حمراء وواحدة صفراء وواحدة زرقاء.',
+           'وجلست كل فراشة على زهرة.'],
+    q:[ {q:'كم فراشة رقصت؟', o:['ثلاث','اثنتان','خمس'], a:0},
+        {q:'كم لوناً للفراشات؟', o:['ثلاثة','واحد','سبعة'], a:0},
+        {q:'على ماذا جلست الفراشات؟', o:['الزهور','الأشجار','الماء'], a:0} ] },
+  { n:4, ch:'٤', word:'أربعة', title:'أربع سلاحف', art:{t:'count', n:4, icon:'turtle', c:'#8bc34a'},
+    story:['أربع سلاحف صغيرة مشت إلى البحر.',
+           'كانت تمشي ببطء شديد.',
+           'ووصلت كلها إلى الماء قبل الغروب.'],
+    q:[ {q:'كم سلحفاة مشت؟', o:['أربع','اثنتان','ست'], a:0},
+        {q:'كيف كانت تمشي السلاحف؟', o:['ببطء شديد','بسرعة','تطير'], a:0},
+        {q:'إلى أين وصلت السلاحف؟', o:['إلى الماء','إلى الجبل','إلى البيت'], a:0} ] },
+  { n:5, ch:'٥', word:'خمسة', title:'خمسة عصافير', art:{t:'count', n:5, icon:'bird', c:'#4fc3f7'},
+    story:['خمسة عصافير على الغصن تغني.',
+           'غنى عصفور بصوت عالٍ فطارت واحدة.',
+           'فبقي على الغصن أربعة عصافير.'],
+    q:[ {q:'كم عصفوراً في البداية؟', o:['خمسة','أربعة','ستة'], a:0},
+        {q:'كم عصفوراً طار؟', o:['واحد','اثنان','خمسة'], a:0},
+        {q:'كم عصفوراً بقي؟', o:['أربعة','خمسة','ثلاثة'], a:0} ] },
+  { n:6, ch:'٦', word:'ستة', title:'ست بيضات', art:{t:'count', n:6, icon:'egg', c:'#fff3e0'},
+    story:['ست بيضات في عش الدجاجة.',
+           'فقست كلها في يوم واحد.',
+           'فصار عندها ست كتاكيت صفراء.'],
+    q:[ {q:'كم بيضة في العش؟', o:['ست','خمس','سبع'], a:0},
+        {q:'ماذا صار من البيض؟', o:['كتاكيت','عصافير','أسماك'], a:0},
+        {q:'ما لون الكتاكيت؟', o:['أصفر','أزرق','أخضر'], a:0} ] },
+  { n:7, ch:'٧', word:'سبعة', title:'ألوان قوس قزح', art:{t:'count', n:7, icon:'rainbow', c:'#ef5350'},
+    story:['سبعة ألوان في قوس قزح.',
+           'نراه في السماء بعد المطر.',
+           'ونعدّها من الأحمر إلى البنفسجي.'],
+    q:[ {q:'كم لوناً في قوس قزح؟', o:['سبعة','خمسة','عشرة'], a:0},
+        {q:'متى نرى قوس قزح؟', o:['بعد المطر','في الليل','في الصحراء'], a:0},
+        {q:'أين نرى قوس قزح؟', o:['في السماء','في البحر','في البيت'], a:0} ] },
+  { n:8, ch:'٨', word:'ثمانية', title:'الأخطبوط', art:{t:'count', n:8, icon:'octopus', c:'#ef6c00'},
+    story:['ثمانية أخطبوطات في البحر.',
+           'ولكل أخطبوط ثماني أرجل.',
+           'يسبح بها بين الصخور.'],
+    q:[ {q:'كم أخطبوطاً في البحر؟', o:['ثمانية','سبعة','تسعة'], a:0},
+        {q:'كم رجلاً للأخطبوط؟', o:['ثماني','أربع','اثنتان'], a:0},
+        {q:'أين يعيش الأخطبوط؟', o:['في البحر','في الشجرة','في الرمل'], a:0} ] },
+  { n:9, ch:'٩', word:'تسعة', title:'تسع نجوم', art:{t:'count', n:9, icon:'star', c:'#ffd54f'},
+    story:['تسع نجوم لامعة في سماء الليل.',
+           'عدّها الطفل واحداً واحداً حتى وصل إلى تسعة.',
+           'ثم أغمض عينيه ونام.'],
+    q:[ {q:'كم نجمة في السماء؟', o:['تسع','ثمان','عشر'], a:0},
+        {q:'متى ظهرت النجوم؟', o:['في الليل','في الصباح','في الظهر'], a:0},
+        {q:'ماذا فعل الطفل بعد العدّ؟', o:['نام','جرى','أكل'], a:0} ] },
+  { n:10, ch:'١٠', word:'عشرة', title:'عشر أصابع', art:{t:'count', n:10, icon:'hand', c:'#f2c9a0'},
+    story:['عشر أصابع في يديك: خمس في كل يد.',
+           'وعشر أصابع في القدمين أيضاً.',
+           'نعدّ بها من واحد إلى عشرة.'],
+    q:[ {q:'كم إصبعاً في اليد الواحدة؟', o:['خمسة','عشرة','ثلاثة'], a:0},
+        {q:'كم إصبعاً في اليدين؟', o:['عشرة','خمسة','سبعة'], a:0},
+        {q:'إلى كم نعدّ بأصابعنا؟', o:['عشرة','خمسة','عشرين'], a:0} ] }
+];
+
+</script>
+<script>
+/* رسوم الحكايات: مشهد كرتوني بسيط لكل حرف ورقم */
+(function(){
+  var S = 'stroke="#3b2f2f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+  function eye(x,y,r){ r=r||4; return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#3b2f2f"/>'; }
+  function smile(x,y,w){ return '<path d="M'+(x-w)+' '+y+' q'+w+' '+(w*0.9)+' '+(w*2)+' 0" fill="none" '+S+'/>'; }
+  function legs(x1,x2,y1,y2,c){ return '<rect x="'+x1+'" y="'+y1+'" width="9" height="'+(y2-y1)+'" rx="4" fill="'+c+'" '+S+'/>'+
+    '<rect x="'+x2+'" y="'+y1+'" width="9" height="'+(y2-y1)+'" rx="4" fill="'+c+'" '+S+'/>'; }
+
+  function quad(a){
+    var c=a.c, g='', dark='#8a5a1a';
+    var hx = a.neck ? 190 : 206, hy = a.neck ? 58 : 96, hr = a.big?24:20;
+    g += '<ellipse cx="158" cy="182" rx="52" ry="7" fill="#000" opacity="0.10"/>';
+    if(a.tail) g += '<path d="M112 132 q-34 2 -40 -26 q18 -2 26 10" fill="'+c+'" '+S+'/>';
+    if(a.hump) g += '<path d="M118 126 q30 -40 60 -2" fill="'+c+'" '+S+'/>';
+    if(a.fluffy){
+      for(var i=0;i<6;i++){ g += '<circle cx="'+(118+i*16)+'" cy="'+(132-(i%2)*7)+'" r="19" fill="'+c+'" '+S+'/>'; }
+    } else {
+      g += '<ellipse cx="150" cy="136" rx="46" ry="27" fill="'+c+'" '+S+'/>';
+    }
+    if(a.spots){ for(var sp=0;sp<6;sp++){ g += '<circle cx="'+(120+sp*12)+'" cy="'+(124+(sp%2)*16)+'" r="5.5" fill="'+dark+'" opacity="0.55"/>'; } }
+    // أرجل
+    g += legs(124,176,152,182,c);
+    // رقبة
+    if(a.neck){ g += '<path d="M176 122 q6 -34 14 -50" stroke="'+c+'" stroke-width="26" stroke-linecap="round" fill="none"/>'; }
+    else { g += '<path d="M178 122 q14 -14 22 -18" stroke="'+c+'" stroke-width="24" stroke-linecap="round" fill="none"/>'; }
+    // رأس
+    if(a.mane && !a.horse){
+      g += '<path d="M'+hx+' '+(hy-hr-4)+' l10 8 l14 -2 l4 12 l14 2 l-2 14 l10 10 l-12 10 l2 14 l-16 2 l-4 12 l-14 -4 l-10 8 l-10 -10 l-14 2 l-2 -14 l-12 -6 l8 -12 l-2 -14 l14 -4z" fill="'+dark+'" '+S+'/>';
+    }
+    g += '<circle cx="'+hx+'" cy="'+hy+'" r="'+hr+'" fill="'+c+'" '+S+'/>';
+    // آذان
+    if(a.pointy){
+      g += '<path d="M'+(hx-16)+' '+(hy-14)+' l-4 -20 l18 8z" fill="'+c+'" '+S+'/>'+
+           '<path d="M'+(hx+8)+' '+(hy-16)+' l8 -18 l10 18z" fill="'+c+'" '+S+'/>';
+    } else if(a.horns){
+      g += '<path d="M'+(hx-6)+' '+(hy-hr+2)+' q-4 -20 6 -22" fill="none" '+S+'/>'+
+           '<path d="M'+(hx+8)+' '+(hy-hr+2)+' q6 -20 -4 -22" fill="none" '+S+'/>';
+    } else if(a.horse){
+      g += '<path d="M'+(hx-8)+' '+(hy-hr+2)+' l-6 -16 l14 6z" fill="'+c+'" '+S+'/>'+
+           '<path d="M'+(hx+10)+' '+(hy-hr+2)+' l6 -16 l6 16z" fill="'+c+'" '+S+'/>'+
+           '<path d="M'+(hx-14)+' '+(hy-hr)+' q10 -14 26 -6" fill="#4e342e" '+S+'/>';
+    } else {
+      g += '<ellipse cx="'+(hx-10)+'" cy="'+(hy-hr+3)+'" rx="7" ry="9" fill="'+c+'" '+S+'/>'+
+           '<ellipse cx="'+(hx+10)+'" cy="'+(hy-hr+3)+'" rx="7" ry="9" fill="'+c+'" '+S+'/>';
+    }
+    // خطم
+    g += '<ellipse cx="'+(hx+hr*0.55)+'" cy="'+(hy+hr*0.35)+'" rx="'+(hr*0.62)+'" ry="'+(hr*0.5)+'" fill="#fff3e0" opacity="0.9"/>';
+    g += '<circle cx="'+(hx+hr*0.78)+'" cy="'+(hy+hr*0.2)+'" r="3" fill="#3b2f2f"/>';
+    g += '<path d="M'+(hx+hr*0.3)+' '+(hy+hr*0.7)+' q6 6 12 0" fill="none" stroke="#3b2f2f" stroke-width="2.5" stroke-linecap="round"/>';
+    g += '<circle cx="'+(hx+4)+'" cy="'+(hy-4)+'" r="4.5" fill="#fff"/><circle cx="'+(hx+5)+'" cy="'+(hy-4)+'" r="2.4" fill="#3b2f2f"/>';
+    if(a.trunk) g += '<path d="M'+(hx+hr-2)+' '+(hy+6)+' q22 16 8 44" fill="none" stroke="'+c+'" stroke-width="15" stroke-linecap="round"/>'+
+                     '<path d="M'+(hx+hr-2)+' '+(hy+6)+' q22 16 8 44" fill="none" '+S+'/>';
+    return g;
+  }
+  function bird(a){
+    var c=a.c, g='';
+    if(a.water) g += '<ellipse cx="160" cy="176" rx="86" ry="14" fill="#7ec8f2" opacity="0.8"/>';
+    var by = a.flying ? 108 : 132;
+    if(a.flying) g += '<path d="M120 '+(by-6)+' q-34 -40 -54 -6 q30 4 54 22z" fill="'+c+'" '+S+'/>';
+    g += '<ellipse cx="160" cy="'+by+'" rx="38" ry="28" fill="'+c+'" '+S+'/>';
+    g += '<ellipse cx="150" cy="'+(by+4)+'" rx="20" ry="14" fill="#ffffff" opacity="0.55"/>';
+    var hx = 200, hy = by-26, hr = a.small?14:18;
+    if(a.comb) g += '<path d="M'+(hx-10)+' '+(hy-hr)+' q4 -16 12 -6 q4 -14 12 -2" fill="#d32f2f" '+S+'/>';
+    if(a.crest) g += '<path d="M'+(hx-6)+' '+(hy-hr)+' l-10 -22 l12 6 l4 -18 l8 18 l12 -6z" fill="'+c+'" '+S+'/>';
+    g += '<circle cx="'+hx+'" cy="'+hy+'" r="'+hr+'" fill="'+c+'" '+S+'/>';
+    g += '<path d="M'+(hx+hr-2)+' '+hy+' l16 6 l-16 7z" fill="'+(a.beak||'#f5a623')+'" '+S+'/>';
+    g += eye(hx+3, hy-4, 3.5);
+    g += '<path d="M148 '+(by+22)+' l0 14" '+S+'/><path d="M168 '+(by+22)+' l0 14" '+S+'/>';
+    return g;
+  }
+  function croc(a){
+    var c=a.c,g='';
+    g += '<path d="M92 140 q-26 -10 -34 6 q22 2 34 8z" fill="'+c+'" '+S+'/>';
+    g += '<ellipse cx="150" cy="140" rx="58" ry="22" fill="'+c+'" '+S+'/>';
+    g += '<path d="M196 128 q46 -6 54 10 q-8 12 -50 8z" fill="'+c+'" '+S+'/>';
+    g += '<path d="M206 140 l8 8 l8 -8 l8 8 l8 -8 l8 8 l8 -8" fill="none" stroke="#ffffff" stroke-width="4"/>';
+    g += eye(210,126,3.5);
+    g += '<circle cx="120" cy="130" r="5" fill="#2e7d32"/>';
+    return g;
+  }
+  function fish(a){
+    var c=a.c,g='';
+    g += '<path d="M118 130 l-32 -22 l4 44z" fill="'+c+'" '+S+'/>';
+    g += '<ellipse cx="160" cy="130" rx="44" ry="26" fill="'+c+'" '+S+'/>';
+    g += '<path d="M158 106 q10 -20 26 -12" fill="none" '+S+'/>';
+    g += eye(186,124,4) + smile(180,136,6);
+    g += '<circle cx="86" cy="102" r="5" fill="#bde7ff"/><circle cx="72" cy="88" r="3.5" fill="#bde7ff"/>';
+    return g;
+  }
+  function sun(a){
+    var g='';
+    for(var i=0;i<12;i++){ var ang=i*30*Math.PI/180;
+      g += '<line x1="'+(160+Math.cos(ang)*48)+'" y1="'+(112+Math.sin(ang)*48)+'" x2="'+(160+Math.cos(ang)*66)+'" y2="'+(112+Math.sin(ang)*66)+'" stroke="#f5a623" stroke-width="6" stroke-linecap="round"/>'; }
+    g += '<circle cx="160" cy="112" r="44" fill="'+a.c+'" '+S+'/>';
+    g += eye(146,104) + eye(174,104) + smile(160,118,10);
+    return g;
+  }
+  function moon(a){
+    return '<path d="M190 62 A50 50 0 1 0 190 158 A40 40 0 1 1 190 62 Z" fill="'+a.c+'" '+S+'/>'+
+      '<circle cx="120" cy="80" r="3.5" fill="#ffe082"/><circle cx="104" cy="112" r="2.5" fill="#ffe082"/>'+
+      '<circle cx="132" cy="140" r="3" fill="#ffe082"/><circle cx="96" cy="62" r="2" fill="#ffe082"/>';
+  }
+  function cloud(a){
+    var c=a.c||'#ffffff',g='';
+    g += '<circle cx="118" cy="128" r="26" fill="'+c+'" '+S+'/>'+
+         '<circle cx="150" cy="108" r="34" fill="'+c+'" '+S+'/>'+
+         '<circle cx="188" cy="122" r="26" fill="'+c+'" '+S+'/>'+
+         '<circle cx="208" cy="136" r="18" fill="'+c+'" '+S+'/>'+
+         '<circle cx="104" cy="142" r="18" fill="'+c+'" '+S+'/>';
+    g += '<rect x="104" y="132" width="104" height="26" rx="13" fill="'+c+'"/>';
+    g += '<circle cx="118" cy="128" r="26" fill="'+c+'"/>';
+    for(var i=0;i<3;i++){ g += '<path d="M'+(126+i*32)+' 168 l-5 18" stroke="#4fc3f7" stroke-width="5" stroke-linecap="round"/>'; }
+    return g;
+  }
+  function plane(a){
+    var g='';
+    g += '<ellipse cx="160" cy="118" rx="66" ry="16" fill="'+a.c+'" '+S+'/>';
+    g += '<path d="M150 116 l-26 -34 l20 0 l30 34z" fill="#e3f2fd" '+S+'/>';
+    g += '<path d="M150 120 l-26 34 l20 0 l30 -34z" fill="#bbdefb" '+S+'/>';
+    g += '<path d="M226 112 l18 -18 l4 22z" fill="#e3f2fd" '+S+'/>';
+    for(var i=0;i<3;i++){ g += '<circle cx="'+(140+i*20)+'" cy="115" r="5" fill="#4fc3f7" '+S+'/>'; }
+    g += '<circle cx="120" cy="118" r="4" fill="#90a4ae"/>';
+    return g;
+  }
+  function book(a){
+    var g='';
+    g += '<path d="M160 92 q-30 -14 -58 -6 l0 62 q28 -8 58 6z" fill="#ffffff" '+S+'/>';
+    g += '<path d="M160 92 q30 -14 58 -6 l0 62 q-28 -8 -58 6z" fill="#fafafa" '+S+'/>';
+    g += '<rect x="76" y="86" width="168" height="10" rx="5" fill="'+a.c+'" '+S+'/>';
+    for(var i=0;i<4;i++){ g += '<line x1="118" y1="'+(108+i*12)+'" x2="148" y2="'+(104+i*12)+'" stroke="#b0bec5" stroke-width="3"/>'+
+      '<line x1="172" y1="'+(104+i*12)+'" x2="202" y2="'+(108+i*12)+'" stroke="#b0bec5" stroke-width="3"/>'; }
+    return g;
+  }
+  function fruit(a){
+    var c=a.c,g='';
+    if(a.banana){
+      g += '<path d="M104 170 q40 18 78 -14 q16 -12 22 -30" fill="none" stroke="#3b2f2f" stroke-width="26" stroke-linecap="round"/>';
+      g += '<path d="M104 170 q40 18 78 -14 q16 -12 22 -30" fill="none" stroke="'+c+'" stroke-width="20" stroke-linecap="round"/>';
+      g += '<circle cx="204" cy="126" r="4" fill="#6d4c41"/>';
+      return g;
+    }
+    if(a.lemon){ g += '<ellipse cx="160" cy="130" rx="46" ry="34" fill="'+c+'" '+S+'/>'+
+      '<path d="M160 96 q10 -16 22 -16" fill="none" '+S+'/><ellipse cx="196" cy="82" rx="16" ry="9" fill="#66bb6a" '+S+'/>'; return g; }
+    g += '<circle cx="160" cy="134" r="40" fill="'+c+'" '+S+'/>';
+    g += '<path d="M160 96 l0 -16" '+S+'/><ellipse cx="186" cy="80" rx="18" ry="10" fill="#66bb6a" '+S+'/>';
+    if(a.round){ for(var i=0;i<6;i++){ g += '<circle cx="'+(146+(i%3)*14)+'" cy="'+(120+Math.floor(i/3)*22)+'" r="5" fill="#ffcdd2" opacity="0.8"/>'; } }
+    return g;
+  }
+  function flower(a){
+    var g='';
+    g += '<line x1="160" y1="150" x2="160" y2="196" stroke="#4caf50" stroke-width="6"/>';
+    g += '<path d="M160 176 q-24 -8 -30 -24 q26 0 30 24z" fill="#66bb6a" '+S+'/>';
+    for(var i=0;i<6;i++){ var ang=i*60*Math.PI/180;
+      g += '<circle cx="'+(160+Math.cos(ang)*26)+'" cy="'+(116+Math.sin(ang)*26)+'" r="17" fill="'+a.c+'" '+S+'/>'; }
+    g += '<circle cx="160" cy="116" r="14" fill="#ffd54f" '+S+'/>';
+    return g;
+  }
+  function hand(a){
+    var g='';
+    g += '<rect x="128" y="120" width="64" height="60" rx="20" fill="'+a.c+'" '+S+'/>';
+    for(var i=0;i<4;i++){ g += '<rect x="'+(132+i*15)+'" y="'+(74+(i===1||i===2?0:8))+'" width="13" height="56" rx="6.5" fill="'+a.c+'" '+S+'/>'; }
+    g += '<rect x="118" y="118" width="14" height="46" rx="7" fill="'+a.c+'" '+S+'" transform="rotate(-22 125 141)"/>';
+    return g;
+  }
+  function bee(a){
+    var g='';
+    g += '<ellipse cx="132" cy="98" rx="20" ry="12" fill="#e3f2fd" opacity="0.9" '+S+'/>';
+    g += '<ellipse cx="182" cy="98" rx="20" ry="12" fill="#e3f2fd" opacity="0.9" '+S+'/>';
+    g += '<ellipse cx="158" cy="128" rx="42" ry="28" fill="'+a.c+'" '+S+'/>';
+    g += '<path d="M146 102 l0 52" stroke="#3b2f2f" stroke-width="7"/><path d="M170 102 l0 52" stroke="#3b2f2f" stroke-width="7"/>';
+    g += '<circle cx="204" cy="120" r="17" fill="'+a.c+'" '+S+'/>' + eye(209,117,3.5);
+    g += '<path d="M198 106 l-8 -16" '+S+'/><path d="M210 106 l6 -16" '+S+'/>';
+    return g;
+  }
+  function mini(icon,x,y,s,color){
+    var t='translate('+x+','+y+') scale('+s+')';
+    switch(icon){
+      case 'sun': return '<g transform="'+t+'"><circle r="12" fill="'+color+'" '+S+'/>'+'</g>';
+      case 'star': return '<g transform="'+t+'"><path d="M0 -13 L4 -4 L13 -3 L6 3 L8 12 L0 7 L-8 12 L-6 3 L-13 -3 L-4 -4z" fill="'+color+'" '+S+'/></g>';
+      case 'rabbit': return '<g transform="'+t+'"><ellipse cx="-5" cy="-12" rx="3.5" ry="10" fill="'+color+'" '+S+'/><ellipse cx="5" cy="-12" rx="3.5" ry="10" fill="'+color+'" '+S+'/><circle r="11" fill="'+color+'" '+S+'/>'+eye(-4,-2,2)+eye(4,-2,2)+'</g>';
+      case 'butterfly': return '<g transform="'+t+'"><ellipse cx="-8" cy="-5" rx="9" ry="7" fill="'+color+'" '+S+'/><ellipse cx="8" cy="-5" rx="9" ry="7" fill="'+color+'" '+S+'/><ellipse cx="-7" cy="6" rx="7" ry="5" fill="'+color+'" '+S+'/><ellipse cx="7" cy="6" rx="7" ry="5" fill="'+color+'" '+S+'/><rect x="-1.5" y="-10" width="3" height="20" rx="1.5" fill="#3b2f2f"/></g>';
+      case 'turtle': return '<g transform="'+t+'"><ellipse cy="2" rx="13" ry="9" fill="'+color+'" '+S+'/><circle cx="12" cy="0" r="5" fill="#a5d6a7" '+S+'/>'+eye(13,-1,1.6)+'</g>';
+      case 'bird': return '<g transform="'+t+'"><ellipse rx="11" ry="8" fill="'+color+'" '+S+'/><circle cx="9" cy="-6" r="6" fill="'+color+'" '+S+'/><path d="M14 -6 l6 2 l-6 3z" fill="#f5a623" '+S+'/>'+eye(10,-7,1.6)+'</g>';
+      case 'egg': return '<g transform="'+t+'"><ellipse rx="9" ry="12" fill="'+color+'" '+S+'/></g>';
+      case 'rainbow': return '<g transform="'+t+'"><path d="M-16 6 a16 16 0 0 1 32 0" fill="none" stroke="#ef5350" stroke-width="5"/><path d="M-11 6 a11 11 0 0 1 22 0" fill="none" stroke="#ffca28" stroke-width="5"/><path d="M-6 6 a6 6 0 0 1 12 0" fill="none" stroke="#42a5f5" stroke-width="5"/></g>';
+      case 'octopus': return '<g transform="'+t+'"><path d="M-11 2 a11 11 0 0 1 22 0 l0 6 l-4 -4 l-3 5 l-4 -5 l-3 5 l-4 -5 l-4 4z" fill="'+color+'" '+S+'/>'+eye(-4,-1,2)+eye(4,-1,2)+'</g>';
+      case 'hand': return '<g transform="'+t+'"><rect x="-9" y="-4" width="18" height="16" rx="6" fill="'+color+'" '+S+'/><rect x="-8" y="-14" width="4" height="12" rx="2" fill="'+color+'" '+S+'/><rect x="-3" y="-16" width="4" height="14" rx="2" fill="'+color+'" '+S+'/><rect x="2" y="-14" width="4" height="12" rx="2" fill="'+color+'" '+S+'/><rect x="7" y="-9" width="4" height="9" rx="2" fill="'+color+'" '+S+'/></g>';
+    }
+    return '';
+  }
+  function count(a){
+    var n=a.n||1, g='', perRow, scale;
+    if(n<=3){ perRow=n; scale = n===1?3.2:(n===2?2.7:2.3); }
+    else if(n<=5){ perRow=5; scale=1.6; }
+    else { perRow=5; scale = n<=6?2.0:1.6; if(n===6) perRow=3; if(n===8) perRow=4; if(n===9) perRow=5; }
+    var rows = Math.ceil(n/perRow);
+    var stepX = Math.min(34*scale + 10, perRow > 1 ? 266/(perRow-1) : 0);
+    var startY = rows===1 ? 128 : 108;
+    var gapY = 34*scale + 14;
+    for(var i=0;i<n;i++){
+      var r = Math.floor(i/perRow), col = i%perRow;
+      var inRow = Math.min(perRow, n - r*perRow);
+      var x = 160 - (inRow-1)*stepX/2 + col*stepX;
+      var y = startY + r*gapY - (rows-1)*gapY/2;
+      g += mini(a.icon, x, y, scale, a.c);
+    }
+    return g;
+  }
+  window.artSVG = function(a){
+    if(!a) return '';
+    var body='';
+    switch(a.t){
+      case 'quad': body=quad(a); break;
+      case 'bird': body=bird(a); break;
+      case 'croc': body=croc(a); break;
+      case 'fish': body=fish(a); break;
+      case 'sun': body=sun(a); break;
+      case 'moon': body=moon(a); break;
+      case 'cloud': body=cloud(a); break;
+      case 'plane': body=plane(a); break;
+      case 'book': body=book(a); break;
+      case 'fruit': body=fruit(a); break;
+      case 'flower': body=flower(a); break;
+      case 'hand': body=hand(a); break;
+      case 'bee': body=bee(a); break;
+      case 'count': body=count(a); break;
+    }
+    var bg = '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdeeff"/><stop offset="1" stop-color="#f6fbe9"/></linearGradient></defs>'+
+      '<rect width="320" height="210" fill="url(#sky)"/>'+
+      '<circle cx="276" cy="36" r="19" fill="#ffe082"/>'+
+      '<circle cx="276" cy="36" r="27" fill="#ffe082" opacity="0.35"/>'+
+      '<ellipse cx="72" cy="40" rx="30" ry="13" fill="#fff" opacity="0.92"/>'+
+      '<ellipse cx="96" cy="34" rx="19" ry="11" fill="#fff" opacity="0.92"/>'+
+      '<path d="M-10 168 q50 -54 106 -10 q34 -40 92 -6 q46 -26 86 8 l0 40 l-284 0z" fill="#cbe9a8"/>'+
+      '<path d="M-10 182 q70 -34 150 -6 q70 -22 190 4 l0 30 l-340 0z" fill="#b3de83"/>'+
+      '<rect y="190" width="320" height="20" fill="#98d165"/>'+
+      '<path d="M28 196 q6 -12 12 0" stroke="#7cbf4a" stroke-width="3" fill="none"/>'+
+      '<path d="M282 196 q6 -12 12 0" stroke="#7cbf4a" stroke-width="3" fill="none"/>';
+    return '<svg viewBox="0 0 320 210" xmlns="http://www.w3.org/2000/svg" class="art-svg">'+bg+'<g>'+body+'</g></svg>';
+  };
+})();
+
+</script>
+<script>
+/* مغامرة الحروف والأرقام — محرك العالم */
+(function(){
+  var A = window.ADV;
+  var $ = function(s){ return document.querySelector(s); };
+
+  var CH = {
+    letters:{ key:'letters', title:'وادي الحروف', items:A.letters,
+      sky:['#bfe9ff','#eaf9ff'], sun:'#ffe082', far:'#a9dc8c', near:'#7cc95f', ground:'#8fd15c',
+      dirt:'#e7cf9d', tree:'#2f8f46', accent:'#43a047' },
+    numbers:{ key:'numbers', title:'جزيرة الأرقام', items:A.numbers,
+      sky:['#ffe6c7','#fff7e6'], sun:'#ffb74d', far:'#f6d79a', near:'#eec97e', ground:'#f2d9a0',
+      dirt:'#e6c184', tree:'#3f9e6b', accent:'#1e88e5' }
+  };
+
+  var SAVE_KEY = 'mughamara_v1';
+  var S = {
+    chapter:'letters', items:[], stations:[], x:0, walking:false, dir:1,
+    cam:0, worldLen:0, visited:{}, stars:0, sound:true, active:null,
+    phase:0, time:0, busy:false, lastTs:0
+  };
+  window.GAME = { S:S, CH:CH };
+
+  /* ---------- الحفظ ---------- */
+  function load(){
+    var raw = null;
+    try{ raw = localStorage.getItem(SAVE_KEY); }catch(e){}
+    var d = { letters:{visited:[],stars:0}, numbers:{visited:[],stars:0}, sound:true };
+    if(raw){ try{ var p = JSON.parse(raw); if(p && p.letters) d = Object.assign(d, p); }catch(e){} }
+    window.SAVE = d;
+    S.sound = d.sound !== false;
+  }
+  function persist(){
+    window.SAVE.sound = S.sound;
+    try{ localStorage.setItem(SAVE_KEY, JSON.stringify(window.SAVE)); }catch(e){}
+  }
+  window.saveGame = persist;
+  window.loadGame = load;
+  load();
+
+  function visitedList(ch){ return window.SAVE[ch].visited || (window.SAVE[ch].visited = []); }
+  function isVisited(ch,i){ return visitedList(ch).indexOf(i) >= 0; }
+  function markVisited(ch,i){
+    var v = visitedList(ch);
+    if(v.indexOf(i) < 0){ v.push(i); persist(); }
+  }
+  window.isVisited = isVisited;
+  window.markVisited = markVisited;
+
+  /* ---------- صوت ---------- */
+  var actx = null;
+  function ac(){
+    if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+    return actx;
+  }
+  function tone(freq, start, dur, vol, type){
+    var c = ac(); if(!c || !S.sound) return;
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    var t0 = c.currentTime + (start||0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol||0.18, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + (dur||0.18));
+    o.connect(g); g.connect(c.destination);
+    o.start(t0); o.stop(t0 + (dur||0.18) + 0.02);
+  }
+  window.sfx = {
+    found:function(){ tone(523,0,.16,.16,'triangle'); tone(659,.12,.16,.15,'triangle'); tone(784,.24,.26,.14,'triangle'); },
+    right:function(){ tone(659,0,.12,.16,'sine'); tone(880,.1,.22,.15,'sine'); },
+    wrong:function(){ tone(196,0,.2,.16,'sawtooth'); tone(147,.14,.26,.13,'sawtooth'); },
+    step:function(){ tone(320,0,.05,.05,'sine'); },
+    win:function(){ [523,659,784,1047].forEach(function(f,i){ tone(f, i*0.13, .28, .15, 'triangle'); }); }
+  };
+
+  /* ---------- الكلام ---------- */
+  var arVoice = null;
+  function pickVoice(){
+    if(!window.speechSynthesis) return;
+    var vs = speechSynthesis.getVoices() || [];
+    for(var i=0;i<vs.length;i++){ if(/^ar/i.test(vs[i].lang)){ arVoice = vs[i]; break; } }
+  }
+  if(window.speechSynthesis){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+  window.speak = function(text){
+    if(!S.sound || !window.speechSynthesis || !text) return;
+    try{
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ar-SA'; u.rate = 0.86; u.pitch = 1.12;
+      if(arVoice) u.voice = arVoice;
+      speechSynthesis.speak(u);
+    }catch(e){}
+  };
+  window.stopSpeak = function(){ try{ speechSynthesis.cancel(); }catch(e){} };
+
+  /* ---------- تجهيز الفصل ---------- */
+  var cv = $('#cv'), ctx = cv.getContext('2d');
+  var W = 0, H = 0, DPR = 1, groundY = 0;
+
+  function resize(){
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    groundY = H * 0.72;
+  }
+  window.addEventListener('resize', function(){ if($('#world').classList.contains('show')) resize(); });
+
+  function buildStations(ch){
+    var items = CH[ch].items, gap = 470, out = [];
+    for(var i=0;i<items.length;i++){ out.push({ i:i, x: 340 + i*gap, item: items[i], ch: ch }); }
+    S.stations = out;
+    S.worldLen = 340 + (items.length-1)*gap + 560;
+  }
+
+  window.startChapter = function(ch){
+    S.chapter = ch; S.items = CH[ch].items;
+    buildStations(ch);
+    S.stars = window.SAVE[ch].stars || 0;
+    // ابدأ من أول محطة غير مكتملة
+    var v = visitedList(ch), startX = 0;
+    for(var i=0;i<S.items.length;i++){ if(v.indexOf(i)<0){ startX = Math.max(0, 340 + (i-1)*470); break; } }
+    S.x = Math.max(60, startX);
+    S.walking = false; S.busy = false;
+    $('#hudTitle').textContent = CH[ch].title;
+    $('#start').classList.remove('show');
+    $('#world').classList.add('show');
+    resize();
+    updateHud();
+    showHint(v.length ? 'كمّل مشوارك من حيث توقفت' : 'اضغط «امشي» لتلاقي أول ' + (ch==='letters'?'حرف':'رقم'));
+    if(!S.lastTs){ S.lastTs = performance.now(); requestAnimationFrame(loop); }
+  };
+
+  function updateHud(){
+    var v = visitedList(S.chapter);
+    $('#starCount').textContent = S.stars || 0;
+    $('#hudFill').style.width = Math.round(v.length / S.items.length * 100) + '%';
+  }
+  window.updateHud = updateHud;
+
+  var hintTimer = null;
+  function showHint(txt){
+    var el = $('#hint'); el.textContent = txt; el.classList.add('show');
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+  }
+  window.showHint = showHint;
+
+  function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[d]; }); }
+  window.arNum = ar;
+
+  /* ---------- الحركة ---------- */
+  var SPEED = 250;
+  function setWalk(on){ if(S.busy) on = false; S.walking = on; }
+
+  function bindControls(){
+    var walk = $('#walkBtn'), back = $('#backWalkBtn'), t0 = 0;
+    walk.addEventListener('pointerdown', function(e){ e.preventDefault(); t0 = Date.now(); S.dir = 1; setWalk(true); });
+    walk.addEventListener('pointerup', function(e){ e.preventDefault(); if(Date.now() - t0 > 380) setWalk(false); });
+    walk.addEventListener('pointercancel', function(){ setWalk(false); });
+    back.addEventListener('pointerdown', function(e){ e.preventDefault(); S.dir = -1; setWalk(true); });
+    back.addEventListener('pointerup', function(e){ e.preventDefault(); setWalk(false); });
+    back.addEventListener('pointercancel', function(){ setWalk(false); });
+    document.addEventListener('keydown', function(e){
+      if(e.key==='ArrowRight' || e.key===' '){ setWalk(true); S.dir = 1; }
+      if(e.key==='ArrowLeft'){ setWalk(true); S.dir = -1; }
+    });
+    document.addEventListener('keyup', function(e){
+      if(e.key==='ArrowRight' || e.key==='ArrowLeft' || e.key===' '){ setWalk(false); }
+    });
+    $('#backBtn').addEventListener('click', function(){
+      stopSpeak(); S.walking = false; $('#world').classList.remove('show'); $('#start').classList.add('show'); refreshStart();
+    });
+  }
+
+  /* ---------- الرسم ---------- */
+  function mod(n,m){ return ((n % m) + m) % m; }
+  function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+
+  function drawSky(ch){
+    var g = ctx.createLinearGradient(0,0,0,groundY);
+    g.addColorStop(0, ch.sky[0]); g.addColorStop(1, ch.sky[1]);
+    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+    var sx = W*0.8, sy = H*0.16, r = Math.min(W,H)*0.085;
+    ctx.save();
+    ctx.globalAlpha = .28; ctx.fillStyle = ch.sun;
+    ctx.beginPath(); ctx.arc(sx, sy, r*1.6, 0, 7); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.beginPath(); ctx.arc(sx, sy, r, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  function drawClouds(cam, t){
+    ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.88)';
+    for(var i=0;i<5;i++){
+      var x = mod(i*760 - cam*0.15 + t*12, W + 900) - 220;
+      var y = 44 + (i%3)*58, s = 0.7 + (i%3)*0.25;
+      ctx.beginPath(); ctx.arc(x, y, 32*s, 0, 7); ctx.arc(x+36*s, y-13*s, 42*s, 0, 7); ctx.arc(x+78*s, y, 28*s, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function drawBirds(cam, t){
+    ctx.save(); ctx.strokeStyle = 'rgba(70,90,80,.45)'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+    for(var i=0;i<3;i++){
+      var x = mod(i*520 - cam*0.25 + t*26, W + 600) - 100;
+      var y = 96 + i*26 + Math.sin(t*1.4 + i)*6;
+      ctx.beginPath(); ctx.moveTo(x-9,y); ctx.quadraticCurveTo(x-4,y-7,x,y); ctx.quadraticCurveTo(x+4,y-7,x+9,y); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function drawHills(cam, ch){
+    // جبال بعيدة
+    var mstep = 520;
+    ctx.fillStyle = 'rgba(150,190,160,.22)';
+    for(var m=-1;m<Math.ceil(W/mstep)+2;m++){
+      var mx = m*mstep - mod(cam*0.18, mstep);
+      ctx.beginPath(); ctx.moveTo(mx-40, groundY+6); ctx.lineTo(mx+140, groundY-190); ctx.lineTo(mx+320, groundY+6); ctx.closePath(); ctx.fill();
+    }
+    var step = 460;
+    ctx.fillStyle = ch.far;
+    for(var i=-1;i<Math.ceil(W/step)+2;i++){
+      var bx = i*step - mod(cam*0.35, step);
+      ctx.beginPath(); ctx.moveTo(bx-60, groundY+8);
+      ctx.quadraticCurveTo(bx+step*0.5, groundY-165, bx+step+60, groundY+8);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = ch.near;
+    for(var j=-1;j<Math.ceil(W/step)+2;j++){
+      var bx2 = j*step + 220 - mod(cam*0.62, step);
+      ctx.beginPath(); ctx.moveTo(bx2-80, groundY+8);
+      ctx.quadraticCurveTo(bx2+step*0.45, groundY-105, bx2+step+80, groundY+8);
+      ctx.closePath(); ctx.fill();
+    }
+  }
+  function drawGround(cam, ch){
+    ctx.fillStyle = ch.ground; ctx.fillRect(0, groundY, W, H-groundY);
+    var pg = ctx.createLinearGradient(0, groundY, 0, groundY+70);
+    pg.addColorStop(0, ch.dirt); pg.addColorStop(1, 'rgba(0,0,0,.05)');
+    ctx.fillStyle = ch.dirt;
+    ctx.fillRect(0, groundY+10, W, Math.min(66, H*0.15));
+    ctx.fillStyle = 'rgba(255,255,255,.32)';
+    for(var i=0;i<Math.ceil(W/130)+2;i++){
+      var px = i*130 - mod(cam, 130);
+      ctx.beginPath(); ctx.ellipse(px, groundY+46, 26, 5.5, 0, 0, 7); ctx.fill();
+    }
+    // حشائش وزهور
+    for(var k=0;k<Math.ceil(W/90)+2;k++){
+      var gx = k*90 - mod(cam, 90) + 30;
+      var gy = groundY + 96 + (k%3)*12;
+      if(gy > H-6) continue;
+      ctx.strokeStyle = 'rgba(60,140,70,.55)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx-4, gy-12); ctx.moveTo(gx, gy); ctx.lineTo(gx+5, gy-11); ctx.stroke();
+      if(k%2===0){ ctx.fillStyle = (k%4===0) ? '#ffd54f' : '#ff8a80'; ctx.beginPath(); ctx.arc(gx+5, gy-14, 3.4, 0, 7); ctx.fill(); }
+    }
+  }
+  function drawTrees(cam, ch){
+    var step = 330;
+    for(var i=-1;i<Math.ceil(W/step)+2;i++){
+      var x = i*step - mod(cam*0.85, step) + 70;
+      var y = groundY + 2;
+      ctx.save();
+      ctx.globalAlpha = .92;
+      ctx.fillStyle = '#8d6e63'; ctx.fillRect(x-6, y-44, 12, 46);
+      ctx.fillStyle = ch.tree;
+      ctx.beginPath(); ctx.arc(x, y-66, 32, 0, 7); ctx.arc(x-26, y-48, 22, 0, 7); ctx.arc(x+26, y-48, 22, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.16)';
+      ctx.beginPath(); ctx.arc(x-9, y-74, 13, 0, 7); ctx.fill();
+      ctx.restore();
+    }
+  }
+  function drawStation(st, sx){
+    var y = groundY + 8;
+    var done = isVisited(st.ch, st.i);
+    var near = (S.active === st.i);
+    var pulse = 0.5 + 0.5*Math.sin(S.time*3.2);
+    ctx.save();
+    // ظل
+    ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.beginPath(); ctx.ellipse(sx, y+4, 40, 8, 0, 0, 7); ctx.fill();
+    // عمود
+    ctx.fillStyle = '#b08355'; roundRect(sx-8, y-104, 16, 108, 6); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(sx-8, y-104, 4, 108);
+    var bw = 104, bh = 104, by = y - 214;
+    if(near || !done){
+      ctx.save();
+      ctx.globalAlpha = 0.25 + 0.3*pulse;
+      ctx.fillStyle = done ? '#8bc34a' : '#ffd54f';
+      ctx.beginPath(); ctx.arc(sx, by + bh/2, bw*0.78, 0, 7); ctx.fill();
+      ctx.restore();
+    }
+    ctx.fillStyle = done ? '#d8efd9' : '#fff8e7';
+    roundRect(sx-bw/2, by, bw, bh, 22); ctx.fill();
+    ctx.lineWidth = 7; ctx.strokeStyle = done ? '#4caf50' : '#d9a441'; ctx.stroke();
+    ctx.fillStyle = done ? '#2e7d32' : '#7a4b00';
+    ctx.font = '900 ' + Math.round(bh*0.56) + 'px "Noto Kufi Arabic",Tahoma,Arial';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(st.item.ch, sx, by + bh*0.54);
+    if(done){
+      ctx.fillStyle = '#43a047'; ctx.beginPath(); ctx.arc(sx+bw/2-4, by+4, 16, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = '900 18px Arial'; ctx.fillText('✓', sx+bw/2-4, by+5);
+    } else {
+      ctx.fillStyle = '#f5b301'; ctx.font = '900 22px Arial'; ctx.fillText('★', sx, by - 18 - pulse*4);
+    }
+    ctx.restore();
+  }
+  function drawButterflies(cam, t){
+    for(var i=0;i<4;i++){
+      var x = mod(i*430 + 120 - cam*0.9 + Math.sin(t*0.7+i)*30, W + 300) - 150;
+      var y = groundY - 90 - (i%3)*40 + Math.sin(t*2 + i)*10;
+      var f = Math.abs(Math.sin(t*8 + i));
+      ctx.save(); ctx.translate(x, y); ctx.scale(1, 1);
+      ctx.fillStyle = ['#ff8a80','#ffd54f','#80d8ff','#ce93d8'][i%4];
+      ctx.beginPath(); ctx.ellipse(-5, 0, 7*f+2, 5, 0, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(5, 0, 7*f+2, 5, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#4e342e'; ctx.fillRect(-1, -4, 2, 8);
+      ctx.restore();
+    }
+  }
+  function drawKid(sx){
+    var y = groundY + 30;
+    var ph = S.phase, walking = S.walking;
+    var bob = walking ? Math.sin(ph*2)*4 : Math.sin(S.time*2)*2;
+    ctx.save();
+    ctx.translate(sx, y + bob);
+    ctx.scale((S.dir >= 0 ? 1 : -1) * 1.15, 1.15);
+    ctx.fillStyle = 'rgba(0,0,0,.16)'; ctx.beginPath(); ctx.ellipse(0, 2, 30, 8, 0, 0, 7); ctx.fill();
+    var l1 = walking ? Math.sin(ph*2)*16 : 6, l2 = walking ? -Math.sin(ph*2)*16 : -6;
+    ctx.strokeStyle = '#3f51b5'; ctx.lineWidth = 12; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-6,-26); ctx.lineTo(-6+l1, 0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(8,-26); ctx.lineTo(8+l2, 0); ctx.stroke();
+    ctx.fillStyle = '#fdd835'; roundRect(-20,-64,40,42,14); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.12)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#ef6c00'; roundRect(-25,-62,14,30,7); ctx.fill();
+    ctx.strokeStyle = '#f5c6a5'; ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.moveTo(10,-56); ctx.lineTo(10 + (walking? Math.cos(ph*2)*14 : 8), -34); ctx.stroke();
+    ctx.fillStyle = '#f7cfae'; ctx.beginPath(); ctx.arc(2,-78,22,0,7); ctx.fill();
+    ctx.fillStyle = '#4e342e'; ctx.beginPath(); ctx.arc(2,-84,22,Math.PI*1.02,Math.PI*1.98); ctx.fill();
+    ctx.fillStyle = '#2f2418'; ctx.beginPath(); ctx.arc(13,-79,3.6,0,7); ctx.fill();
+    ctx.strokeStyle = '#b5644a'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(9,-70,7,0.15,Math.PI-0.6); ctx.stroke();
+    ctx.restore();
+  }
+
+  function draw(){
+    var ch = CH[S.chapter];
+    S.cam = Math.min(S.x - W*0.34, Math.max(0, S.worldLen - W + 120));
+    drawSky(ch); drawClouds(S.cam, S.time); drawBirds(S.cam, S.time);
+    drawHills(S.cam, ch); drawGround(S.cam, ch); drawTrees(S.cam, ch);
+    for(var i=0;i<S.stations.length;i++){
+      var st = S.stations[i], sx = st.x - S.cam;
+      if(sx > -160 && sx < W + 160) drawStation(st, sx);
+    }
+    drawButterflies(S.cam, S.time);
+    drawKid(S.x - S.cam);
+  }
+
+  /* ---------- الحلقة ---------- */
+  function loop(ts){
+    var dt = Math.min(0.05, (ts - S.lastTs) / 1000 || 0.016);
+    S.lastTs = ts; S.time += dt;
+    if(S.walking && !S.busy){
+      S.x += SPEED * S.dir * dt;
+      S.phase += dt * 7;
+      S.x = Math.max(0, Math.min(S.x, S.worldLen - 60));
+    }
+    updateNear();
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  var nearIndex = -1;
+  function updateNear(){
+    var best = -1, bestD = 1e9;
+    for(var i=0;i<S.stations.length;i++){
+      var d = Math.abs(S.stations[i].x - S.x);
+      if(d < bestD){ bestD = d; best = i; }
+    }
+    if(best >= 0 && bestD < 90){
+      var st = S.stations[best];
+      if(!isVisited(st.ch, st.i)){
+        if(S.active !== best){ S.active = best; showHint('وصلت! ' + (st.ch==='letters'?'حرف':'رقم') + ' ' + st.item.ch); sfx.found(); }
+        if(!S.busy && !S.walking){ S.busy = true; setWalk(false); setTimeout(function(){ if(S.busy){ window.openStory(best); } }, 380); }
+      } else if(S.active !== -2){ S.active = -2; }
+    } else if(bestD >= 90 && S.active === -2){ S.active = -1; }
+  }
+
+  bindControls();
+  window.refreshStart = function(){
+    var l = visitedList('letters').length, n = visitedList('numbers').length;
+    var cl = document.querySelector('.card-letters'), cn = document.querySelector('.card-numbers');
+    cl.querySelector('.card-progress i').style.width = Math.round(l/CH.letters.items.length*100) + '%';
+    cl.querySelector('.card-count').textContent = ar(l) + ' من ' + ar(CH.letters.items.length);
+    cn.querySelector('.card-progress i').style.width = Math.round(n/CH.numbers.items.length*100) + '%';
+    cn.querySelector('.card-count').textContent = ar(n) + ' من ' + ar(CH.numbers.items.length);
+    $('#soundBtn').textContent = S.sound ? '🔊 الصوت شغّال' : '🔇 الصوت مقفول';
+    $('#soundBtn').classList.toggle('off', !S.sound);
+  };
+  document.querySelectorAll('.card').forEach(function(c){
+    c.addEventListener('click', function(){ ac(); startChapter(c.getAttribute('data-chapter')); });
+  });
+  $('#soundBtn').addEventListener('click', function(){ S.sound = !S.sound; persist(); window.refreshStart(); });
+  $('#resetBtn').addEventListener('click', function(){
+    if(!confirm('هل تريد البدء من الأول؟ سيتم حذف تقدمك ونجومك.')) return;
+    window.SAVE = { letters:{visited:[],stars:0}, numbers:{visited:[],stars:0}, sound:S.sound };
+    persist(); window.refreshStart();
+  });
+  window.refreshStart();
+})();
+
+</script>
+<script>
+/* الحكاية والأسئلة */
+(function(){
+  var G = window.GAME, S = G.S, CH = G.CH;
+  var $ = function(s){ return document.querySelector(s); };
+
+  var cur = null, page = 0, qi = 0, correct = 0, locked = false;
+
+  function shuffle(a){ a = a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+  window.openStory = function(idx){
+    var st = S.stations[idx];
+    if(!st) return;
+    cur = st; page = 0; qi = 0; correct = 0; locked = false;
+    S.busy = true; S.walking = false;
+    $('#storyGlyph').textContent = st.item.ch;
+    $('#storyArt').innerHTML = window.artSVG(st.item.art);
+    $('#storyTitle').textContent = st.item.title;
+    renderPage();
+    $('#story').classList.add('show');
+  };
+
+  function renderPage(){
+    var lines = cur.item.story;
+    $('#storyLine').textContent = lines[page];
+    var dots = '';
+    for(var i=0;i<lines.length;i++){ dots += '<i class="' + (i<=page?'on':'') + '"></i>'; }
+    $('#storyDots').innerHTML = dots;
+    $('#storyNext').textContent = (page === lines.length-1) ? 'يلا نجيب على الأسئلة' : 'التالي';
+    window.speak(lines[page]);
+  }
+
+  $('#speakBtn').addEventListener('click', function(){ if(cur) window.speak(cur.item.story[page]); });
+  $('#storyNext').addEventListener('click', function(){
+    var lines = cur.item.story;
+    if(page < lines.length-1){ page++; renderPage(); }
+    else { window.stopSpeak(); $('#story').classList.remove('show'); openQuiz(); }
+  });
+
+  function openQuiz(){
+    qi = 0; correct = 0; locked = false;
+    $('#quiz').classList.add('show');
+    renderQ();
+  }
+
+  function renderQ(){
+    var qs = cur.item.q, q = qs[qi];
+    locked = false;
+    $('#quizCounter').textContent = 'سؤال ' + window.arNum(qi+1) + ' من ' + window.arNum(qs.length);
+    var stars = ''; for(var i=0;i<qs.length;i++){ stars += (i<correct) ? '★' : '☆'; }
+    $('#quizStars').textContent = stars;
+    $('#quizQ').textContent = q.q;
+    $('#quizFeed').textContent = ''; $('#quizFeed').className = 'feed';
+    $('#quizNext').classList.add('hidden');
+    var opts = shuffle(q.o.map(function(t,i){ return {t:t, ok:i===q.a}; }));
+    var box = $('#quizOpts'); box.innerHTML = '';
+    opts.forEach(function(o){
+      var b = document.createElement('button');
+      b.className = 'opt'; b.textContent = o.t; b.setAttribute('data-ok', o.ok ? '1':'0');
+      b.addEventListener('click', function(){ answer(b, o.ok); });
+      box.appendChild(b);
+    });
+    window.speak(q.q);
+  }
+
+  function answer(btn, ok){
+    if(locked) return;
+    locked = true;
+    var all = document.querySelectorAll('#quizOpts .opt');
+    all.forEach(function(b){ b.disabled = true; if(b.getAttribute('data-ok')==='1') b.classList.add('right'); });
+    if(ok){
+      correct++; window.sfx.right();
+      $('#quizFeed').textContent = 'برافو! إجابة صح 🎉'; $('#quizFeed').className = 'feed ok';
+      window.speak('برافو، إجابة صحيحة');
+    } else {
+      btn.classList.add('wrong'); window.sfx.wrong();
+      $('#quizFeed').textContent = 'الإجابة الصح هي: ' + correctText(btn); $('#quizFeed').className = 'feed no';
+      window.speak('حاول مرة أخرى. الإجابة الصحيحة هي ' + correctText(btn));
+    }
+    var qs = cur.item.q;
+    var stars = ''; for(var i=0;i<qs.length;i++){ stars += (i<correct) ? '★' : '☆'; }
+    $('#quizStars').textContent = stars;
+    $('#quizNext').classList.remove('hidden');
+    $('#quizNext').textContent = (qi === qs.length-1) ? 'خلصت الأسئلة' : 'السؤال التالي';
+  }
+  function correctText(btn){
+    var all = document.querySelectorAll('#quizOpts .opt');
+    for(var i=0;i<all.length;i++){ if(all[i].getAttribute('data-ok')==='1') return all[i].textContent; }
+    return '';
+  }
+
+  $('#quizNext').addEventListener('click', function(){
+    var qs = cur.item.q;
+    if(qi < qs.length-1){ qi++; renderQ(); }
+    else { closeStation(); }
+  });
+
+  function closeStation(){
+    window.stopSpeak();
+    window.markVisited(cur.ch, cur.i);
+    window.SAVE[cur.ch].stars = (window.SAVE[cur.ch].stars || 0) + correct;
+    window.saveGame();
+    S.stars = window.SAVE[cur.ch].stars;
+    $('#quiz').classList.remove('show');
+    S.busy = false; S.active = -1;
+    window.updateHud();
+    var total = S.stations.length;
+    var done = window.SAVE[cur.ch].visited.length;
+    if(done >= total){ finish(); }
+    else {
+      window.showHint('جمعت ' + window.arNum(correct) + ' نجوم ⭐ كمّل المشي');
+      window.sfx.found();
+    }
+  }
+
+  function finish(){
+    var ch = CH[S.chapter];
+    var stars = window.SAVE[S.chapter].stars || 0;
+    var maxStars = ch.items.length * 3;
+    $('#finishText').innerHTML = 'خلصت ' + ch.title + ' كلها!<br>جمعت <b>' + window.arNum(stars) + '</b> نجمة من ' + window.arNum(maxStars) + '.';
+    $('#finish').classList.add('show');
+    window.sfx.win();
+  }
+
+  $('#finishBtn').addEventListener('click', function(){
+    $('#finish').classList.remove('show');
+    $('#world').classList.remove('show');
+    $('#start').classList.add('show');
+    window.refreshStart();
+  });
+
+  // إعادة ضبط الحالة عند الرجوع للبداية
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) window.stopSpeak(); });
+})();
+
+/* أداة معاينة سريعة (للمراجعة فقط) */
+(function(){
+  var q = new URLSearchParams(location.search), d = q.get('demo');
+  if(!d) return;
+  setTimeout(function(){
+    window.startChapter(q.get('ch') || 'letters');
+    if(d === 'world') return;
+    window.openStory(parseInt(q.get('i') || '0', 10));
+    if(d === 'quiz'){
+      document.querySelector('#storyNext').click();
+      document.querySelector('#storyNext').click();
+      document.querySelector('#storyNext').click();
+    }
+  }, 200);
+})();
+
+</script>
+
+<script>
+if('serviceWorker' in navigator){ window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
+</script>
+</body>
+</html>
