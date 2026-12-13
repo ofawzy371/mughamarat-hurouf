@@ -1119,7 +1119,10 @@ window.ADV.numbers = [
       var st = S.stations[best];
       if(!isVisited(st.ch, st.i)){
         if(S.active !== best){ S.active = best; showHint('وصلت! ' + (st.ch==='letters'?'حرف':'رقم') + ' ' + st.item.ch); sfx.found(); }
-        if(!S.busy && !S.walking){ S.busy = true; setWalk(false); setTimeout(function(){ if(S.busy){ window.openStory(best); } }, 380); }
+        if(!S.busy){
+          S.walking = false; S.busy = true;
+          setTimeout(function(){ if(S.busy){ window.openStory(best); } }, 420);
+        }
       } else if(S.active !== -2){ S.active = -2; }
     } else if(bestD >= 90 && S.active === -2){ S.active = -1; }
   }
@@ -1291,6 +1294,23 @@ window.ADV.numbers = [
     window.startChapter(q.get('ch') || 'letters');
     if(d === 'world') return;
     window.openStory(parseInt(q.get('i') || '0', 10));
+    if(d === 'arrive' || d === 'answer'){
+      window.GAME.S.walking = true;
+      setTimeout(function(){
+        if(d !== 'answer') return;
+        for(var k=0;k<3;k++){
+          var next = document.querySelector('#storyNext'); if(next) next.click();
+        }
+        setTimeout(function(){
+          for(var q=0;q<3;q++){
+            var opts = document.querySelectorAll('#quizOpts .opt');
+            if(opts.length){ opts[0].click(); }
+            var nb = document.querySelector('#quizNext'); if(nb) nb.click();
+          }
+        }, 500);
+      }, 2500);
+      return;
+    }
     if(d === 'quiz'){
       document.querySelector('#storyNext').click();
       document.querySelector('#storyNext').click();
